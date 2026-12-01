@@ -345,7 +345,11 @@ bool CM17RX::correlateSync(uint8_t syncSymbols, const int8_t* syncSymbolValues, 
 
         m_startPtr = startPtr;
 
-        m_endPtr = m_dataPtr + M17_FRAME_LENGTH_SAMPLES - M17_SYNC_LENGTH_SAMPLES - 1U;
+        // m_dataPtr is the centre of the last sync symbol, so the centre of the
+        // last symbol of the frame is (FRAME - SYNC) samples later. The MMDVM
+        // firmware used one sample less, which decoded the final symbol from
+        // the previous frame's buffer contents.
+        m_endPtr = m_dataPtr + M17_FRAME_LENGTH_SAMPLES - M17_SYNC_LENGTH_SAMPLES;
         if (m_endPtr >= M17_FRAME_LENGTH_SAMPLES)
           m_endPtr -= M17_FRAME_LENGTH_SAMPLES;
 
