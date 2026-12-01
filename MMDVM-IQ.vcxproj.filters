@@ -101,6 +101,15 @@
     <ClInclude Include="NXDNTX.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="M17Defines.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="M17RX.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="M17TX.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="P25Defines.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -248,6 +257,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="NXDNTX.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="M17RX.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="M17TX.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="P25RX.cpp">
