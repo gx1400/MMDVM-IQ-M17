@@ -21,8 +21,18 @@ G4KLX's MMDVMHost no longer has M17. Use [M17-Project/MMDVMHost](https://github.
 
 MMDVM-IQ ignores the host's per-mode TX levels, so the symbol levels in `M17TX.cpp` set the deviation directly. They give about 1.9 kHz outer deviation, the same proportion of nominal as DMR and YSF in this code. The M17 nominal is 2.4 kHz, so check the deviation against your radio and adjust `M17_LEVELA`..`M17_LEVELD` if decoding is marginal.
 
+### M17 Project SX1255 HAT
+
+The [M17 SX1255 HAT](https://github.com/M17-Project/SX1255_HAT-hw) uses the same SoapySX driver as the SXceiver. Set `Type=m17hat`, which differs from the SXceiver profile in three ways:
+
+- **Sample rate:** 125 kS/s instead of 150 kS/s. The HAT has a 32 MHz TCXO, so 150 kS/s (38.4 MHz / 256) isn't available.
+- **Reset line:** the profile passes `reset_gpio=25` to SoapySX. This needs a SoapySX build with configurable GPIO lines ([gx1400/sxxcvr](https://github.com/gx1400/sxxcvr)); older builds ignore the argument.
+- **Overlay:** the HAT has no ID EEPROM, so load the SX1255 device tree overlay (`dts/` in sxxcvr) from `/boot/firmware/config.txt`.
+
+The HAT has no RF front end. It has separate RX and TX SMA connectors and about +5 dBm out.
+
 ### Tests
 
-`tests/m17/run.sh` builds and runs an offline loopback test. It needs only a C++ compiler. It generates M17 from the specification and runs it through MMDVM-IQ's FM demodulator and `CM17RX`, then runs `CM17TX` through the FM modulator and a specification receiver. It checks the sync, polarity, bit-exact frames and the deviation.
+`tests/m17/run.sh` builds and runs an offline loopback test. It needs only a C++ compiler. It generates M17 from the specification and runs it through MMDVM-IQ's FM demodulator and `CM17RX`, then runs `CM17TX` through the FM modulator and a specification receiver. It checks the sync, polarity, bit-exact frames and the deviation. It then repeats both directions in full duplex through `CFDUDC` (the resampler and IF mixer used with SoapySDR) at the SXceiver (150 kS/s) and M17 HAT (125 kS/s) sample rates.
 
 `tests/m17/protocol_probe.py` talks MMDVM protocol to a running MMDVM-IQ the way MMDVMHost does. Start it with `./MMDVM-IQ tests/m17/probe.ini`, which uses the Multi driver so no SDR is needed. The probe checks the M17 capability bit, the config enable, mode changes, the status buffer space and frame handling.

@@ -522,6 +522,28 @@ uint8_t CSDRSoapy::setParameters()
     m_timestamped = true;
 
     LogMessage("Using muCell driver");
+  } else if (m_soapyDeviceType.compare("m17hat") == 0) {
+    // M17 Project SX1255 HAT running 125k SPS. It uses the SoapySX ("sx")
+    // driver like the SXceiver, but has a 32 MHz TCXO instead of 38.4 MHz,
+    // so the SX1255 can only run at 32 MHz / {256, 128, 64} and the
+    // SXceiver's 150k SPS is not available. 24000 / 125000 = 24 / 125.
+    // The board has no HAT ID EEPROM, so the SX1255 device tree overlay must
+    // be loaded from config.txt, and its reset line is on GPIO25 rather than
+    // the SXceiver's GPIO5 (needs a SoapySX build with the reset_gpio arg,
+    // older builds ignore it). There is no RF front end; TX on/off uses the
+    // SX1255 PA enable via setAntenna() as on the SXceiver.
+    resampNum = 24U;
+    resampDen = 125U;
+    blockSize = 512U;
+    iqHWDelay = 10U;
+    cutoff = 0.5F;
+
+    devArgs["driver"]     = "sx";
+    devArgs["reset_gpio"] = "25";
+
+    m_timestamped = true;
+
+    LogMessage("Using SX1255 driver for the M17 SX1255 HAT");
   } else {
     // sxceiver(sx1255) running 150k SPS (default)
     resampNum = 4U;
