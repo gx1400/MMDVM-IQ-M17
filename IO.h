@@ -89,6 +89,11 @@ private:
   q15_t                m_rrc02State2[70U];         // NoTaps + BlockSize - 1, 42 + 20 - 1 plus some spare
 #endif
 
+#if defined(MODE_M17)
+  arm_fir_instance_q15 m_rrc05Filter;
+  q15_t                m_rrc05State[70U];          // NoTaps + BlockSize - 1, 42 + 20 - 1 plus some spare
+#endif
+
 #if defined(MODE_P25)
   arm_fir_instance_q15 m_boxcar5Filter;
   q15_t                m_boxcar5State[30U];        // NoTaps + BlockSize - 1,  6 + 20 - 1 plus some spare

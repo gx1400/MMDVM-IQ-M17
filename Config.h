@@ -38,6 +38,9 @@
 #define MODE_NXDN
 #define USE_NXDN_BOXCAR
 
+// Enable M17 support.
+#define MODE_M17
+
 // Enable POCSAG support.
 #define MODE_POCSAG
 

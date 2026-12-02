@@ -49,6 +49,14 @@ static q15_t RRC_0_2_FILTER[] = {401, 104, -340, -731, -847, -553, 112, 909, 147
 const uint16_t RRC_0_2_FILTER_LEN = 42U;
 #endif
 
+#if defined(MODE_M17)
+// Generated using rcosdesign(0.5, 8, 5, 'sqrt') in MATLAB
+static q15_t RRC_0_5_FILTER[] = {-147, -88, 72, 220, 223, 46, -197, -285, -79, 334, 623, 390, -498, -1691, -2363, -1556, 1284, 5872, 11033,
+                                 15109, 16656, 15109, 11033, 5872, 1284, -1556, -2363, -1691, -498, 390, 623, 334, -79, -285, -197, 46, 223,
+                                 220, 72, -88, -147, 0};
+const uint16_t RRC_0_5_FILTER_LEN = 42U;
+#endif
+
 #if defined(MODE_NXDN)
 #if defined(USE_NXDN_BOXCAR)
 // One symbol boxcar filter
@@ -118,6 +126,10 @@ m_rrc02State1(),
 m_rrc02Filter2(),
 m_rrc02State2(),
 #endif
+#if defined(MODE_M17)
+m_rrc05Filter(),
+m_rrc05State(),
+#endif
 #if defined(MODE_P25)
 m_boxcar5Filter(),
 m_boxcar5State(),
@@ -167,6 +179,13 @@ m_txGain(30.0F)
   m_rrc02Filter2.numTaps = RRC_0_2_FILTER_LEN;
   m_rrc02Filter2.pState  = m_rrc02State2;
   m_rrc02Filter2.pCoeffs = RRC_0_2_FILTER;
+#endif
+
+#if defined(MODE_M17)
+  ::memset(m_rrc05State, 0x00U, 70U * sizeof(q15_t));
+  m_rrc05Filter.numTaps = RRC_0_5_FILTER_LEN;
+  m_rrc05Filter.pState  = m_rrc05State;
+  m_rrc05Filter.pCoeffs = RRC_0_5_FILTER;
 #endif
 
 #if defined(MODE_P25)
@@ -337,6 +356,18 @@ void CIO::process(bool networkData)
         }
 #endif
 
+#if defined(MODE_M17)
+        if (m_m17Enable) {
+            q15_t M17Vals[RX_BLOCK_SIZE];
+#if defined(USE_DCBLOCKER)
+            ::arm_fir_fast_q15(&m_rrc05Filter, dcSamples, M17Vals, RX_BLOCK_SIZE);
+#else
+            ::arm_fir_fast_q15(&m_rrc05Filter, samples, M17Vals, RX_BLOCK_SIZE);
+#endif
+            m17RX.samples(M17Vals, rssi, RX_BLOCK_SIZE);
+        }
+#endif
+
 #if defined(MODE_FM)
       if (m_fmEnable) {
 #if defined(USE_DCBLOCKER)
@@ -429,6 +460,20 @@ void CIO::process(bool networkData)
         ::arm_fir_fast_q15(&m_nxdnISincFilter, NXDNValsTmp, NXDNVals, RX_BLOCK_SIZE);
 #endif
         nxdnRX.samples(NXDNVals, rssi, RX_BLOCK_SIZE);
+      }
+    }
+#endif
+
+#if defined(MODE_M17)
+    else if (m_modemState == MMDVM_STATE::M17) {
+      if (m_m17Enable) {
+        q15_t M17Vals[RX_BLOCK_SIZE];
+#if defined(USE_DCBLOCKER)
+        ::arm_fir_fast_q15(&m_rrc05Filter, dcSamples, M17Vals, RX_BLOCK_SIZE);
+#else
+        ::arm_fir_fast_q15(&m_rrc05Filter, samples, M17Vals, RX_BLOCK_SIZE);
+#endif
+        m17RX.samples(M17Vals, rssi, RX_BLOCK_SIZE);
       }
     }
 #endif
